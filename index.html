@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بحث الصور والفيديو</title>
+<meta name="description" content="بحث واحد في الصور والفيديوهات من ويكيميديا وأرشيف الإنترنت وناسا وغيرها.">
+<meta name="theme-color" content="#FFD84A">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yellow:#FFD84A;
+    --yellow-soft:#FFE98A;
+    --paper:#FFF7D6;
+    --lilac:#B18CFE;
+    --lilac-deep:#7B4DE0;
+    --ink:#3A2360;
+    --ink-soft:#6B5490;
+    --card:#FFFDF2;
+    --shadow:0 6px 18px rgba(58,35,96,.12);
+    --shadow-lg:0 18px 50px rgba(58,35,96,.28);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:
+      radial-gradient(1200px 500px at 100% -10%, var(--yellow-soft) 0%, transparent 60%),
+      linear-gradient(180deg,#FFE477 0%, var(--yellow) 26%, #FFDF6B 100%);
+    background-attachment:fixed;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:14px 14px 60px}
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:center;gap:10px;padding:6px 2px 12px}
+  .logo{
+    width:40px;height:40px;border-radius:13px;flex:none;
+    background:linear-gradient(150deg,var(--lilac),var(--lilac-deep));
+    display:grid;place-items:center;box-shadow:var(--shadow);
+  }
+  .logo svg{width:22px;height:22px}
+  .brand h1{margin:0;font-size:19px;font-weight:900;letter-spacing:-.2px}
+  .brand p{margin:1px 0 0;font-size:11.5px;color:var(--ink-soft);font-weight:600}
+
+  /* ---------- search ---------- */
+  .searchbar{
+    display:flex;align-items:center;gap:8px;
+    background:var(--card);border-radius:22px;padding:6px 8px 6px 6px;
+    box-shadow:var(--shadow);border:2px solid rgba(123,77,224,.14);
+    position:sticky;top:8px;z-index:30;
+  }
+  .searchbar:focus-within{border-color:var(--lilac);box-shadow:0 8px 26px rgba(123,77,224,.22)}
+  .searchbar input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    font:inherit;font-size:16px;font-weight:600;color:var(--ink);padding:10px 4px;
+  }
+  .searchbar input::placeholder{color:#A38FC4;font-weight:600}
+  .iconbtn{
+    border:0;background:transparent;width:36px;height:36px;border-radius:50%;
+    display:grid;place-items:center;cursor:pointer;color:var(--ink-soft);flex:none;
+  }
+  .iconbtn:active{background:rgba(123,77,224,.1)}
+  .gobtn{
+    border:0;flex:none;width:44px;height:44px;border-radius:16px;cursor:pointer;
+    background:linear-gradient(150deg,var(--lilac),var(--lilac-deep));color:#fff;
+    display:grid;place-items:center;box-shadow:0 6px 14px rgba(123,77,224,.35);
+  }
+  .gobtn:active{transform:scale(.96)}
+
+  /* ---------- tabs ---------- */
+  .tabs{display:flex;gap:8px;margin:14px 0 10px}
+  .tab{
+    flex:1;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:14px;
+    padding:10px 8px;border-radius:14px;background:rgba(255,255,255,.55);
+    color:var(--ink-soft);transition:.15s;
+  }
+  .tab[aria-selected="true"]{background:var(--ink);color:#FFE477;box-shadow:var(--shadow)}
+
+  /* ---------- source chips ---------- */
+  .sources{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none}
+  .sources::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:2px solid rgba(123,77,224,.18);background:rgba(255,255,255,.6);
+    color:var(--ink-soft);font:inherit;font-size:12.5px;font-weight:700;
+    padding:6px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;transition:.15s;
+  }
+  .chip[aria-pressed="true"]{background:var(--lilac);border-color:var(--lilac-deep);color:#fff}
+  .chip small{opacity:.75;font-weight:600}
+
+  /* ---------- meta line ---------- */
+  .meta{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin:2px 2px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .meta .pill{background:rgba(255,255,255,.65);padding:3px 10px;border-radius:999px}
+  .meta .tr{background:rgba(123,77,224,.12);color:var(--lilac-deep);padding:3px 10px;border-radius:999px}
+
+  /* ---------- grid ---------- */
+  .grid{column-gap:10px;column-count:2}
+  @media(min-width:620px){.grid{column-count:3;column-gap:12px}}
+  @media(min-width:900px){.grid{column-count:4;column-gap:14px}}
+  .card{
+    break-inside:avoid;margin:0 0 10px;border-radius:var(--radius);overflow:hidden;
+    background:var(--card);box-shadow:var(--shadow);cursor:pointer;position:relative;
+    display:block;width:100%;border:0;padding:0;text-align:right;font:inherit;color:inherit;
+  }
+  .card img{display:block;width:100%;height:auto;background:#F1E9FF;min-height:60px}
+  .card .ph{width:100%;padding-top:72%;background:linear-gradient(100deg,#F3ECFF,#FBF7FF,#F3ECFF);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{0%{background-position:0 0}100%{background-position:-200% 0}}
+  .card .badge{
+    position:absolute;top:7px;inset-inline-start:7px;background:rgba(58,35,96,.82);
+    color:#FFE477;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:999px;
+    backdrop-filter:blur(4px);
+  }
+  .card .play{
+    position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;
+  }
+  .card .play span{
+    width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);
+    display:grid;place-items:center;box-shadow:0 6px 16px rgba(0,0,0,.25);
+  }
+  .card .play svg{width:18px;height:18px;margin-inline-start:2px;fill:var(--lilac-deep)}
+  .card .cap{
+    padding:7px 9px 9px;font-size:11.5px;font-weight:700;color:var(--ink-soft);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45;
+  }
+
+  /* ---------- states ---------- */
+  .state{text-align:center;padding:34px 16px;color:var(--ink-soft);font-weight:700;font-size:14px}
+  .state b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+  .more{display:flex;justify-content:center;margin:18px 0 0}
+  .more button{
+    border:0;font:inherit;font-weight:800;font-size:14px;padding:13px 26px;border-radius:16px;
+    background:var(--ink);color:#FFE477;cursor:pointer;box-shadow:var(--shadow);
+  }
+  .more button[disabled]{opacity:.6}
+  .srcnote{margin:18px 2px 0;font-size:11.5px;font-weight:600;color:var(--ink-soft);line-height:1.7}
+  .srcnote code{background:rgba(255,255,255,.6);padding:1px 5px;border-radius:6px;font-size:11px}
+
+  /* ---------- lightbox ---------- */
+  .lb{
+    position:fixed;inset:0;z-index:100;display:none;background:rgba(45,25,80,.94);
+    padding:0;overflow-y:auto;overscroll-behavior:contain;
+  }
+  .lb.open{display:block}
+  .lb .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;position:sticky;top:0;background:linear-gradient(180deg,rgba(45,25,80,.98),rgba(45,25,80,.75));z-index:2}
+  .lb .top b{color:#FFE477;font-size:13px;font-weight:800}
+  .lb .close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;display:grid;place-items:center;cursor:pointer}
+  .lb .stage{padding:0 12px}
+  .lb .stage img,.lb .stage video{width:100%;height:auto;border-radius:16px;display:block;background:#000}
+  .lb .stage iframe{width:100%;aspect-ratio:4/3;border:0;border-radius:16px;background:#000}
+  .lb .info{padding:14px 16px 34px;color:#EDE3FF}
+  .lb .info h2{font-size:15px;margin:0 0 6px;font-weight:800;color:#fff;line-height:1.5}
+  .lb .info .sub{font-size:12px;font-weight:600;opacity:.85;margin-bottom:14px;line-height:1.7}
+  .lb .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .lb .acts a{
+    text-decoration:none;font-size:12.5px;font-weight:800;padding:11px 16px;border-radius:13px;
+    background:var(--lilac);color:#2C1650;
+  }
+  .lb .acts a.ghost{background:rgba(255,255,255,.14);color:#fff}
+  .lb .acts a:active{transform:scale(.97)}
+  .lb .loading{color:#CDBBF0;font-size:13px;font-weight:700;padding:10px 0}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#FFE477;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFE477" stroke-width="2.2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>بحث الصور والفيديو</h1>
+      <p>نتايج من كذا مصدر في مكان واحد</p>
+    </div>
+  </header>
+
+  <form class="searchbar" id="searchForm" role="search">
+    <button class="gobtn" type="submit" aria-label="ابحث">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+    </button>
+    <input id="q" type="search" inputmode="search" autocomplete="off" enterkeyhint="search"
+           placeholder="اكتب بحث… عربي أو إنجليزي" aria-label="كلمة البحث">
+    <button class="iconbtn" type="button" id="clearBtn" aria-label="امسح" hidden>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </form>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-type="all" aria-selected="true">الكل</button>
+    <button class="tab" role="tab" data-type="image" aria-selected="false">صور</button>
+    <button class="tab" role="tab" data-type="video" aria-selected="false">فيديو</button>
+  </div>
+
+  <div class="sources" id="sources"></div>
+
+  <div class="meta" id="meta"></div>
+
+  <div id="results"></div>
+
+  <div class="more" id="moreWrap" hidden><button id="moreBtn" type="button">زوّد نتايج</button></div>
+
+  <p class="srcnote" id="srcnote"></p>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="عرض">
+  <div class="top"><b id="lbSource"></b><button class="close" id="lbClose" aria-label="اقفل">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button></div>
+  <div class="stage" id="lbStage"></div>
+  <div class="info">
+    <h2 id="lbTitle"></h2>
+    <div class="sub" id="lbSub"></div>
+    <div class="acts" id="lbActs"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------------- state ---------------- */
+  var state = {
+    q: '', qEn: '', type: 'all', page: 1, loading: false,
+    items: [], seen: Object.create(null), counts: {}, errors: {},
+    sources: {
+      commons:  { on:true,  label:'ويكيميديا',  types:['image','video'], note:'' },
+      ia:       { on:true,  label:'أرشيف الإنترنت', types:['video','image'], note:'' },
+      nasa:     { on:true,  label:'ناسا',       types:['image','video'], note:'' },
+      artic:    { on:true,  label:'متحف شيكاغو', types:['image'], note:'' },
+      openverse:{ on:false, label:'أوبن‑فيرس',   types:['image'], note:'محدود' }
+    }
+  };
+  var AR = /[\u0600-\u06FF]/;
+  var $ = function(id){ return document.getElementById(id); };
+  var qEl=$('q'), formEl=$('searchForm'), clearBtn=$('clearBtn'),
+      resultsEl=$('results'), metaEl=$('meta'), sourcesEl=$('sources'),
+      moreWrap=$('moreWrap'), moreBtn=$('moreBtn'), lb=$('lb');
+
+  /* ---------------- helpers ---------------- */
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function stripTags(s){ if(!s) return ''; var d=document.createElement('div'); d.innerHTML=String(s); return (d.textContent||'').replace(/\s+/g,' ').trim(); }
+  function trim(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n-1)+'…' : s; }
+
+  function fetchJSON(url, opts){
+    opts = opts || {};
+    var tries = opts.tries || 1, delay = opts.delay || 450;
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, opts.timeout || 9000);
+    var o = { signal: ctrl.signal, headers: { 'Accept':'application/json' } };
+    if (opts.mode) o.mode = opts.mode;
+    function attempt(n){
+      return fetch(url, o).then(function(r){
+        if(!r.ok){ var e=new Error('HTTP '+r.status); e.status=r.status; throw e; }
+        return r.json();
+      }).catch(function(err){
+        if(n < tries){ return new Promise(function(res){ setTimeout(res, delay); }).then(function(){ return attempt(n+1); }); }
+        throw err;
+      });
+    }
+    return attempt(1).finally(function(){ clearTimeout(timer); });
+  }
+
+  /* ---------------- translation (Arabic -> English) ---------------- */
+  var transCache = Object.create(null);
+  function translate(q){
+    if(!AR.test(q)) return Promise.resolve('');
+    if(transCache[q]) return Promise.resolve(transCache[q]);
+    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=ar%7Cen';
+    return fetchJSON(url, {timeout:6000, tries:2}).then(function(d){
+      var t = d && d.responseData && d.responseData.translatedText || '';
+      t = t.replace(/\s+/g,' ').replace(/[.،,]+$/,'').trim();
+      if(!t || AR.test(t)) return '';
+      transCache[q] = t;
+      return t;
+    }).catch(function(){ return ''; });
+  }
+
+  /* ---------------- sources ---------------- */
+  var SRC = {};
+
+  // Wikimedia Commons: images and videos
+  SRC.commons = function(q, page){
+    var type = state.type === 'video' ? 'video' : (state.type === 'image' ? 'image' : 'any');
+    function run(search, wantVideo){
+      var p = new URLSearchParams({
+        action:'query', format:'json', origin:'*', generator:'search',
+        gsrsearch: search + (wantVideo ? ' filetype:video' : ' filetype:bitmap'),
+        gsrnamespace:'6', gsrlimit:'20', gsroffset: String((page-1)*20),
+        prop:'imageinfo', iiprop:'url|mime|size|extmetadata', iiurlwidth:'420'
+      });
+      return fetchJSON('https://commons.wikimedia.org/w/api.php?'+p.toString(), {tries:3, delay:600, timeout:10000})
+        .then(function(d){
+          if(d && d.error) throw new Error(d.error.code||'commons');
+          var pages = (d && d.query && d.query.pages) || {};
+          return Object.keys(pages).map(function(k){ return pages[k]; })
+            .sort(function(a,b){ return (a.index||0)-(b.index||0); })
+            .map(function(pg){
+              var ii = pg.imageinfo && pg.imageinfo[0]; if(!ii) return null;
+              var mime = ii.mime || '';
+              var isVideo = /^video\//.test(mime) || /ogg$/.test(mime);
+              var meta = ii.extmetadata || {};
+              var artist = stripTags(meta.Artist && meta.Artist.value);
+              return {
+                id: 'commons:'+pg.pageid,
+                type: isVideo ? 'video' : 'image',
+                thumb: ii.thumburl || ii.url,
+                title: String(pg.title||'').replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,''),
+                pageUrl: ii.descriptionurl || ('https://commons.wikimedia.org/wiki/'+encodeURIComponent(pg.title)),
+                mediaUrl: ii.url,
+                source:'commons',
+                license: stripTags(meta.LicenseShortName && meta.LicenseShortName.value),
+                author: artist,
+                w: ii.thumbwidth, h: ii.thumbheight,
+                titleRaw: pg.title
+              };
+            }).filter(Boolean);
+        });
+    }
+    if(type === 'video') return run(q, true);
+    if(type === 'image') return run(q, false);
+    return Promise.all([
+      run(q,false).catch(function(){ return []; }),
+      run(q,true).catch(function(){ return []; })
+    ]).then(function(r){ return r[0].concat(r[1]); });
+  };
+
+  // Internet Archive: moving images
+  SRC.ia = function(q, page){
+    var qq = '(' + q + ') AND mediatype:(movies)';
+    var p = new URLSearchParams();
+    p.set('q', qq);
+    ['identifier','title','description','year'].forEach(function(f){ p.append('fl[]', f); });
+    p.set('rows','14'); p.set('page',String(page)); p.set('output','json');
+    p.append('sort[]','downloads desc');
+    return fetchJSON('https://archive.org/advancedsearch.php?'+p.toString(), {timeout:10000, tries:2})
+      .then(function(d){
+        var docs = (d && d.response && d.response.docs) || [];
+        return docs.map(function(doc){
+          var id = doc.identifier; if(!id) return null;
+          return {
+            id:'ia:'+id, type:'video',
+            thumb:'https://archive.org/services/img/'+encodeURIComponent(id),
+            title: Array.isArray(doc.title) ? doc.title[0] : (doc.title || id),
+            pageUrl:'https://archive.org/details/'+encodeURIComponent(id),
+            mediaUrl:'', source:'ia',
+            license:'', author: doc.year ? String(doc.year) : '',
+            embed:'https://archive.org/embed/'+encodeURIComponent(id),
+            desc: trim(stripTags(Array.isArray(doc.description)?doc.description[0]:doc.description), 220)
+          };
+        }).filter(Boolean);
+      });
+  };
+
+  // NASA image and video library
+  SRC.nasa = function(q, page){
+    var kind = state.type === 'video' ? 'video' : (state.type === 'image' ? 'image' : '');
+    var p = new URLSearchParams({ q:q, page_size:'14', page:String(page) });
+    if(kind) p.set('media_type', kind);
+    return fetchJSON('https://images-api.nasa.gov/search?'+p.toString(), {timeout:10000, tries:2})
+      .then(function(d){
+        var items = (d && d.collection && d.collection.items) || [];
+        return items.map(function(it){
+          var data = (it.data && it.data[0]) || {};
+          var link = (it.links && it.links[0]) || {};
+          if(!data.nasa_id) return null;
+          var isVideo = data.media_type === 'video';
+          return {
+            id:'nasa:'+data.nasa_id,
+            type: isVideo ? 'video' : 'image',
+            thumb: link.href || '',
+            title: data.title || data.nasa_id,
+            pageUrl:'https://images.nasa.gov/details/'+encodeURIComponent(data.nasa_id),
+            mediaUrl: isVideo ? '' : (link.href||''),
+            source:'nasa', license:'NASA', author: data.center || '',
+            nasaId: data.nasa_id,
+            desc: trim(stripTags(data.description), 220)
+          };
+        }).filter(function(x){ return x && x.thumb; });
+      });
+  };
+
+  // Art Institute of Chicago
+  SRC.artic = function(q, page){
+    var p = new URLSearchParams({ q:q, limit:'12', page:String(page), fields:'id,title,image_id,artist_display,date_display' });
+    return fetchJSON('https://api.artic.edu/api/v1/artworks/search?'+p.toString(), {timeout:9000, tries:2})
+      .then(function(d){
+        var rows = (d && d.data) || [];
+        return rows.map(function(r){
+          if(!r.image_id) return null;
+          return {
+            id:'artic:'+r.id, type:'image',
+            thumb:'https://www.artic.edu/iiif/2/'+r.image_id+'/full/400,/0/default.jpg',
+            big:'https://www.artic.edu/iiif/2/'+r.image_id+'/full/1200,/0/default.jpg',
+            title:r.title || 'بدون عنوان',
+            pageUrl:'https://www.artic.edu/artworks/'+r.id,
+            mediaUrl:'https://www.artic.edu/iiif/2/'+r.image_id+'/full/1686,/0/default.jpg',
+            source:'artic', license:'Public domain / CC0',
+            author: stripTags(r.artist_display||'').split('\n')[0] + (r.date_display? ' · '+r.date_display : ''),
+            desc:''
+          };
+        }).filter(Boolean);
+      });
+  };
+
+  // Openverse (anonymous quota is small: off by default)
+  SRC.openverse = function(q, page){
+    var p = new URLSearchParams({ q:q, page_size:'20', page:String(page) });
+    return fetchJSON('https://api.openverse.org/v1/images/?'+p.toString(), {timeout:9000, tries:1})
+      .then(function(d){
+        var rows = (d && d.results) || [];
+        return rows.map(function(r){
+          return {
+            id:'ov:'+r.id, type:'image',
+            thumb: r.thumbnail || r.url,
+            title: r.title || 'بدون عنوان',
+            pageUrl: r.foreign_landing_url || r.url,
+            mediaUrl: r.url, source:'openverse',
+            license: (r.license||'') + (r.license_version? ' '+r.license_version : ''),
+            author: r.creator || ''
+          };
+        }).filter(Boolean);
+      });
+  };
+
+  /* lazy media for the lightbox */
+  function commonsVideoSrc(title){
+    var p = new URLSearchParams({ action:'query', format:'json', origin:'*', titles:title, prop:'videoinfo', viprop:'derivatives|url|size' });
+    return fetchJSON('https://commons.wikimedia.org/w/api.php?'+p.toString(), {timeout:10000, tries:2})
+      .then(function(d){
+        var pages = (d && d.query && d.query.pages) || {};
+        var pg = pages[Object.keys(pages)[0]] || {};
+        var vi = (pg.videoinfo && pg.videoinfo[0]) || {};
+        var ders = vi.derivatives || [];
+        var pick = ders.filter(function(x){ return /480p.*webm$/.test(x.transcodekey||''); })[0]
+                || ders.filter(function(x){ return /360p.*webm$/.test(x.transcodekey||''); })[0]
+                || ders.filter(function(x){ return /\.webm$/.test(x.src||''); })[0]
+                || ders.filter(function(x){ return /\.mp4$|mpeg4/.test(x.src||''); })[0];
+        return pick ? pick.src : (vi.url || '');
+      });
+  }
+  function nasaVideoSrc(nasaId){
+    return fetchJSON('https://images-api.nasa.gov/asset/'+encodeURIComponent(nasaId), {timeout:10000, tries:2})
+      .then(function(d){
+        var items = (d && d.collection && d.collection.items) || [];
+        var hrefs = items.map(function(i){ return i.href || ''; });
+        var pick = hrefs.filter(function(h){ return /~small\.mp4$/.test(h); })[0]
+                || hrefs.filter(function(h){ return /~mobile\.mp4$/.test(h); })[0]
+                || hrefs.filter(function(h){ return /\.mp4$/.test(h); })[0];
+        return pick || '';
+      });
+  }
+
+  /* ---------------- rendering ---------------- */
+  function renderSources(){
+    sourcesEl.innerHTML = Object.keys(state.sources).map(function(k){
+      var s = state.sources[k];
+      return '<button class="chip" type="button" data-src="'+k+'" aria-pressed="'+s.on+'">'+
+        esc(s.label) + (s.note? ' <small>('+esc(s.note)+')</small>' : '') + '</button>';
+    }).join('');
+  }
+
+  function visible(item){
+    return state.type === 'all' || item.type === state.type;
+  }
+
+  function cardHTML(it){
+    var badge = state.sources[it.source] ? state.sources[it.source].label : it.source;
+    var img = it.thumb
+      ? '<img loading="lazy" decoding="async" src="'+esc(it.thumb)+'" alt="'+esc(it.title)+'" onerror="this.parentNode.querySelector(\'img\').style.visibility=\'hidden\'">'
+      : '<div class="ph"></div>';
+    var play = it.type === 'video'
+      ? '<div class="play"><span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span></div>'
+      : '';
+    return '<button class="card" type="button" data-id="'+esc(it.id)+'">'+ img + play +
+      '<span class="badge">'+esc(badge)+'</span>'+
+      '<span class="cap">'+esc(it.title||'')+'</span></button>';
+  }
+
+  var renderQueued = false;
+  function scheduleRender(){
+    if(renderQueued) return;
+    renderQueued = true;
+    requestAnimationFrame(function(){ renderQueued = false; renderGrid(); });
+  }
+
+  function renderGrid(){
+    var list = state.items.filter(visible);
+    if(!state.q){
+      resultsEl.innerHTML = emptyState();
+      moreWrap.hidden = true;
+      return;
+    }
+    if(!list.length && !state.loading){
+      resultsEl.innerHTML = '<div class="state"><b>مفيش نتايج</b>جرّب كلمة أعمّ، أو بالإنجليزي.</div>';
+      moreWrap.hidden = true;
+      return;
+    }
+    resultsEl.innerHTML = '<div class="grid">' + list.map(cardHTML).join('') + '</div>';
+    moreWrap.hidden = state.loading || list.length === 0;
+  }
+
+  function emptyState(){
+    var recent = getRecent();
+    var chips = recent.length
+      ? '<div class="sources" style="justify-content:center;flex-wrap:wrap;overflow:visible">' +
+        recent.map(function(r){ return '<button class="chip" type="button" data-recent="'+esc(r)+'">'+esc(r)+'</button>'; }).join('') + '</div>'
+      : '';
+    return '<div class="state"><b>دوّر على أي حاجة</b>صور وفيديوهات من كذا مصدر مفتوح في نفس الصفحة.<br>الكتابة بالعربي أو الإنجليزي.</div>' +
+      (chips ? '<div style="margin-top:6px">'+chips+'</div>' : '');
+  }
+
+  function updateMeta(){
+    var parts = [];
+    var total = state.items.filter(visible).length;
+    if(state.q && total) parts.push('<span class="pill">'+total+' نتيجة</span>');
+    if(state.qEn) parts.push('<span class="tr">بحثنا كمان بـ '+esc(state.qEn)+'</span>');
+    if(state.loading) parts.push('<span class="pill"><span class="spinner" style="border-color:rgba(58,35,96,.25);border-top-color:#7B4DE0"></span>بيدوّر…</span>');
+    var errs = Object.keys(state.errors).filter(function(k){ return state.errors[k]; });
+    if(errs.length && !state.loading) parts.push('<span class="pill">'+errs.map(function(k){ return esc(state.sources[k]?state.sources[k].label:k); }).join(' + ')+' مش راضي يرد</span>');
+    metaEl.innerHTML = parts.join('');
+  }
+
+  /* ---------------- recent searches ---------------- */
+  function getRecent(){
+    try{ return JSON.parse(localStorage.getItem('ms_recent')||'[]'); }catch(e){ return []; }
+  }
+  function pushRecent(q){
+    try{
+      var r = getRecent().filter(function(x){ return x !== q; });
+      r.unshift(q); localStorage.setItem('ms_recent', JSON.stringify(r.slice(0,8)));
+    }catch(e){}
+  }
+
+  /* ---------------- search flow ---------------- */
+  var searchSeq = 0;
+
+  function search(q, append){
+    q = String(q||'').trim();
+    if(!q){ state.q=''; state.items=[]; renderGrid(); updateMeta(); moreWrap.hidden=true; return; }
+    if(!append){
+      state.q = q; state.page = 1; state.items = []; state.seen = Object.create(null);
+      state.errors = {};
+      resultsEl.innerHTML = '<div class="state"><b>بيدوّر…</b>ثانية واحدة</div>';
+      pushRecent(q);
+    } else {
+      state.page += 1;
+    }
+    var seq = ++searchSeq;
+    state.loading = true;
+    moreBtn.disabled = true;
+    moreBtn.textContent = 'بيجيب…';
+    updateMeta();
+
+    var needEn = !AR.test(q) ? Promise.resolve('') : translate(q);
+    needEn.then(function(en){
+      if(seq !== searchSeq) return;
+      state.qEn = en;
+      var queries = [q];
+      if(en && en.toLowerCase() !== q.toLowerCase()) queries.push(en);
+      var jobs = [];
+      Object.keys(state.sources).forEach(function(k){
+        var s = state.sources[k];
+        if(!s.on) return;
+        if(state.type !== 'all' && s.types.indexOf(state.type) === -1) return;
+        // English-only sources use the translated query when we have one
+        var qq = (k === 'commons') ? queries : [en || q];
+        qq.forEach(function(one){
+          jobs.push(
+            SRC[k](one, state.page).then(function(items){
+              if(seq !== searchSeq) return;
+              items.forEach(addItem);
+              delete state.errors[k];
+              scheduleRender(); updateMeta();
+            }).catch(function(err){
+              if(seq !== searchSeq) return;
+              state.errors[k] = (err && err.message) || 'error';
+              scheduleRender(); updateMeta();
+            })
+          );
+        });
+      });
+      return Promise.all(jobs);
+    }).then(function(){
+      if(seq !== searchSeq) return;
+      state.loading = false;
+      moreBtn.disabled = false;
+      moreBtn.textContent = 'زوّد نتايج';
+      scheduleRender(); updateMeta();
+      if(!state.items.filter(visible).length && state.page === 1){
+        resultsEl.innerHTML = '<div class="state"><b>مفيش نتايج للكلمة دي</b>جرّب كلمة تانية، أو بالإنجليزي.</div>';
+      }
+    }).catch(function(){
+      if(seq !== searchSeq) return;
+      state.loading = false; moreBtn.disabled = false; moreBtn.textContent = 'زوّد نتايج';
+      updateMeta();
+    });
+  }
+
+  function addItem(it){
+    if(!it || !it.id) return;
+    var key = it.pageUrl || it.id;
+    if(state.seen[key]) return;
+    state.seen[key] = 1;
+    state.items.push(it);
+  }
+
+  /* ---------------- lightbox ---------------- */
+  function openItem(it){
+    $('lbSource').textContent = (state.sources[it.source]||{}).label || it.source;
+    $('lbTitle').textContent = it.title || '';
+    var bits = [];
+    if(it.author) bits.push(esc(it.author));
+    if(it.license) bits.push('الترخيص: ' + esc(it.license));
+    if(it.desc) bits.push(esc(it.desc));
+    $('lbSub').innerHTML = bits.join('<br>');
+    var stage = $('lbStage'), acts = $('lbActs');
+    stage.innerHTML = ''; acts.innerHTML = '';
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+
+    if(it.type === 'image'){
+      stage.innerHTML = '<img src="'+esc(it.big || it.mediaUrl || it.thumb)+'" alt="'+esc(it.title)+'">';
+      if(it.mediaUrl) acts.insertAdjacentHTML('beforeend','<a href="'+esc(it.mediaUrl)+'" target="_blank" rel="noopener">الملف الأصلي</a>');
+      acts.insertAdjacentHTML('beforeend','<a class="ghost" href="'+esc(it.pageUrl)+'" target="_blank" rel="noopener">صفحة المصدر</a>');
+      return;
+    }
+
+    // video
+    if(it.embed){
+      stage.innerHTML = '<iframe src="'+esc(it.embed)+'" allowfullscreen allow="autoplay; fullscreen"></iframe>';
+      acts.insertAdjacentHTML('beforeend','<a class="ghost" href="'+esc(it.pageUrl)+'" target="_blank" rel="noopener">صفحة المصدر</a>');
+      return;
+    }
+    stage.innerHTML = '<div class="loading"><span class="spinner"></span>بيجهّز الفيديو…</div>';
+    var getSrc = it.source === 'commons' && it.titleRaw ? commonsVideoSrc(it.titleRaw)
+               : it.source === 'nasa' ? nasaVideoSrc(it.nasaId)
+               : Promise.resolve(it.mediaUrl || '');
+    getSrc.then(function(src){
+      if(!src){
+        stage.innerHTML = '<div class="loading">مش لاقي نسخة تشتغل هنا. افتح صفحة المصدر.</div>';
+        return;
+      }
+      stage.innerHTML = '<video controls autoplay playsinline preload="metadata" poster="'+esc(it.thumb)+'" src="'+esc(src)+'"></video>';
+    }).catch(function(){
+      stage.innerHTML = '<div class="loading">مش عارف أشغّل الفيديو ده هنا. افتح صفحة المصدر.</div>';
+    });
+    acts.insertAdjacentHTML('beforeend','<a class="ghost" href="'+esc(it.pageUrl)+'" target="_blank" rel="noopener">صفحة المصدر</a>');
+  }
+
+  function closeLb(){
+    lb.classList.remove('open');
+    $('lbStage').innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  /* ---------------- events ---------------- */
+  formEl.addEventListener('submit', function(e){ e.preventDefault(); qEl.blur(); search(qEl.value); });
+  qEl.addEventListener('input', function(){ clearBtn.hidden = !qEl.value; });
+  clearBtn.addEventListener('click', function(){ qEl.value=''; clearBtn.hidden=true; qEl.focus(); search(''); });
+  moreBtn.addEventListener('click', function(){ if(state.q) search(state.q, true); });
+
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-selected', String(x===t)); });
+      state.type = t.dataset.type;
+      renderGrid(); updateMeta();
+      if(state.q && !state.items.length) search(state.q);
+    });
+  });
+
+  sourcesEl.addEventListener('click', function(e){
+    var b = e.target.closest('[data-src]'); if(!b) return;
+    var k = b.dataset.src;
+    state.sources[k].on = !state.sources[k].on;
+    b.setAttribute('aria-pressed', String(state.sources[k].on));
+    if(state.q) search(state.q);
+  });
+
+  resultsEl.addEventListener('click', function(e){
+    var card = e.target.closest('.card');
+    if(card){
+      var it = state.items.filter(function(x){ return x.id === card.dataset.id; })[0];
+      if(it) openItem(it);
+      return;
+    }
+    var r = e.target.closest('[data-recent]');
+    if(r){ qEl.value = r.dataset.recent; search(r.dataset.recent); }
+  });
+
+  $('lbClose').addEventListener('click', closeLb);
+  lb.addEventListener('click', function(e){ if(e.target === lb) closeLb(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLb(); });
+
+  /* ---------------- boot ---------------- */
+  renderSources();
+  renderGrid();
+  $('srcnote').innerHTML = 'المصادر مفتوحة ومجانية: ويكيميديا كومنز · أرشيف الإنترنت · ناسا · متحف شيكاغو · أوبن‑فيرس. ' +
+    'مفيش نتايج من جوجل أو يوتيوب لأنها محتاجة مفتاح مدفوع.';
+
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+    window.addEventListener('load', function(){ navigator.serviceWorker.register('./sw.js').catch(function(){}); });
+  }
+})();
+</script>
+</body>
+</html>
