@@ -236,7 +236,6 @@
       commons:  { on:true,  label:'ويكيميديا',  types:['image','video'], note:'' },
       ia:       { on:true,  label:'أرشيف الإنترنت', types:['video','image'], note:'' },
       nasa:     { on:true,  label:'ناسا',       types:['image','video'], note:'' },
-      artic:    { on:true,  label:'متحف شيكاغو', types:['image'], note:'' },
       openverse:{ on:false, label:'أوبن‑فيرس',   types:['image'], note:'محدود' }
     }
   };
@@ -386,29 +385,6 @@
             desc: trim(stripTags(data.description), 220)
           };
         }).filter(function(x){ return x && x.thumb; });
-      });
-  };
-
-  // Art Institute of Chicago
-  SRC.artic = function(q, page){
-    var p = new URLSearchParams({ q:q, limit:'12', page:String(page), fields:'id,title,image_id,artist_display,date_display' });
-    return fetchJSON('https://api.artic.edu/api/v1/artworks/search?'+p.toString(), {timeout:9000, tries:2})
-      .then(function(d){
-        var rows = (d && d.data) || [];
-        return rows.map(function(r){
-          if(!r.image_id) return null;
-          return {
-            id:'artic:'+r.id, type:'image',
-            thumb:'https://www.artic.edu/iiif/2/'+r.image_id+'/full/400,/0/default.jpg',
-            big:'https://www.artic.edu/iiif/2/'+r.image_id+'/full/1200,/0/default.jpg',
-            title:r.title || 'بدون عنوان',
-            pageUrl:'https://www.artic.edu/artworks/'+r.id,
-            mediaUrl:'https://www.artic.edu/iiif/2/'+r.image_id+'/full/1686,/0/default.jpg',
-            source:'artic', license:'Public domain / CC0',
-            author: stripTags(r.artist_display||'').split('\n')[0] + (r.date_display? ' · '+r.date_display : ''),
-            desc:''
-          };
-        }).filter(Boolean);
       });
   };
 
@@ -665,7 +641,16 @@
 
   /* ---------------- events ---------------- */
   formEl.addEventListener('submit', function(e){ e.preventDefault(); qEl.blur(); search(qEl.value); });
-  qEl.addEventListener('input', function(){ clearBtn.hidden = !qEl.value; });
+  var typeTimer = null;
+  qEl.addEventListener('input', function(){
+    clearBtn.hidden = !qEl.value;
+    clearTimeout(typeTimer);
+    var v = qEl.value.trim();
+    if(v.length < 2) return;
+    typeTimer = setTimeout(function(){
+      if(v !== state.q) search(v);
+    }, 900);
+  });
   clearBtn.addEventListener('click', function(){ qEl.value=''; clearBtn.hidden=true; qEl.focus(); search(''); });
   moreBtn.addEventListener('click', function(){ if(state.q) search(state.q, true); });
 
@@ -704,7 +689,7 @@
   /* ---------------- boot ---------------- */
   renderSources();
   renderGrid();
-  $('srcnote').innerHTML = 'المصادر مفتوحة ومجانية: ويكيميديا كومنز · أرشيف الإنترنت · ناسا · متحف شيكاغو · أوبن‑فيرس. ' +
+  $('srcnote').innerHTML = 'المصادر مفتوحة ومجانية: ويكيميديا كومنز · أرشيف الإنترنت · ناسا · أوبن‑فيرس (اختياري). ' +
     'مفيش نتايج من جوجل أو يوتيوب لأنها محتاجة مفتاح مدفوع.';
 
   if('serviceWorker' in navigator && location.protocol.startsWith('http')){
