@@ -57,8 +57,15 @@
     display:flex;align-items:center;gap:8px;
     background:var(--card);border-radius:22px;padding:6px 8px 6px 6px;
     box-shadow:var(--shadow);border:2px solid rgba(123,77,224,.14);
-    position:sticky;top:8px;z-index:30;
+    position:relative;transition:border-color .25s,box-shadow .25s;
   }
+  .searchbar.loading{border-color:rgba(123,77,224,.55);box-shadow:0 8px 26px rgba(123,77,224,.2)}
+  .searchbar.loading::after{
+    content:'';position:absolute;inset-inline:12px;bottom:1px;height:3px;border-radius:3px;
+    background:linear-gradient(90deg,transparent,var(--lilac-deep),transparent);
+    background-size:45% 100%;background-repeat:no-repeat;animation:sweep 1.15s linear infinite;
+  }
+  @keyframes sweep{0%{background-position:-60% 0}100%{background-position:160% 0}}
   .searchbar:focus-within{border-color:var(--lilac);box-shadow:0 8px 26px rgba(123,77,224,.22)}
   .searchbar input{
     flex:1;min-width:0;border:0;outline:0;background:transparent;
@@ -146,10 +153,17 @@
 
   /* ---------- lightbox ---------- */
   .lb{
-    position:fixed;inset:0;z-index:100;display:none;background:rgba(38,20,70,.985);
+    position:fixed;inset:0;z-index:100;display:block;background:rgba(38,20,70,.985);
     padding:0;overflow-y:auto;overscroll-behavior:contain;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .26s ease,visibility 0s linear .26s;
   }
-  .lb.open{display:block}
+  .lb.open{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .26s ease,visibility 0s}
+  .lb .stage,.lb .info{transition:transform .34s cubic-bezier(.2,.9,.3,1),opacity .26s ease}
+  .lb .stage{transform:scale(.93);opacity:0}
+  .lb .info{transform:translateY(14px);opacity:0}
+  .lb.open .stage{transform:none;opacity:1}
+  .lb.open .info{transform:none;opacity:1;transition-delay:.05s}
   .lb .top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;position:sticky;top:0;background:linear-gradient(180deg,rgba(38,20,70,.99),rgba(38,20,70,.85));z-index:2}
   .lb .top b{color:#FFE477;font-size:13px;font-weight:800}
   .lb .close{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);border:0;color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -169,6 +183,86 @@
   .lb .loading{color:#CDBBF0;font-size:13px;font-weight:700;padding:10px 0}
   .spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.3);border-top-color:#FFE477;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
   @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ================= motion layer ================= */
+  .searchwrap{
+    position:sticky;top:0;z-index:30;padding:2px 0 10px;margin:-2px 0 4px;
+    background:linear-gradient(180deg,#FFE477 0%,#FFE477 56%,rgba(255,228,119,.95) 74%,rgba(255,228,119,0) 100%);
+  }
+  .perch{position:relative;height:42px;pointer-events:none}
+  .macaw{
+    position:absolute;bottom:-4px;inset-inline-end:2px;width:66px;height:auto;
+    overflow:visible;pointer-events:auto;cursor:pointer;
+    transform-origin:50% 100%;
+    filter:drop-shadow(0 5px 9px rgba(58,35,96,.2));
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
+  }
+  .macaw.away{pointer-events:none}
+  .macaw .bird{transform-origin:80px 128px;animation:breathe 3.9s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.3px) scale(1.014,.988)}}
+  .macaw .tail{transform-origin:98px 108px;animation:tailSway 5.6s ease-in-out infinite}
+  @keyframes tailSway{0%,100%{transform:rotate(0)}50%{transform:rotate(2.4deg)}}
+  .macaw .head{transform-origin:62px 66px;transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+  .macaw .wing{transform-origin:92px 80px;transition:transform .3s ease}
+  .macaw .eye{transform-origin:45px 42px;transform:scaleY(1)}
+  .macaw .beaklow{transform-origin:31px 62px}
+  .macaw.blink .eye{animation:blink .19s ease-in-out}
+  @keyframes blink{0%,100%{transform:scaleY(1)}45%,58%{transform:scaleY(.08)}}
+  .macaw.peck .head{animation:peck .66s cubic-bezier(.3,.9,.3,1)}
+  @keyframes peck{0%{transform:rotate(0)}20%{transform:rotate(-7deg)}40%{transform:rotate(-31deg) translate(1px,8px)}58%{transform:rotate(-4deg)}76%{transform:rotate(-27deg) translate(1px,7px)}100%{transform:rotate(0)}}
+  .macaw.peck .beaklow{animation:chomp .66s ease-in-out}
+  @keyframes chomp{0%,100%{transform:rotate(0)}40%,76%{transform:rotate(11deg)}}
+  .macaw.shift .bird{animation:shiftW .95s ease-in-out}
+  @keyframes shiftW{0%,100%{transform:translateX(0)}40%{transform:translateX(2.5px) rotate(1.4deg)}70%{transform:translateX(-1px)}}
+  .macaw.ruffle .wing{animation:ruffle .7s cubic-bezier(.3,1,.4,1)}
+  @keyframes ruffle{0%,100%{transform:rotate(0)}30%{transform:rotate(-13deg) scaleY(1.05)}60%{transform:rotate(5deg)}}
+  .macaw.hop .bird{animation:hop .52s cubic-bezier(.3,1.6,.4,1)}
+  @keyframes hop{0%,100%{transform:translateY(0) scale(1)}28%{transform:translateY(-10px) scale(1.03,.96)}62%{transform:translateY(0) scale(.96,1.04)}}
+  .macaw.fly{animation:flyOff .95s cubic-bezier(.45,.05,.75,.6) forwards}
+  @keyframes flyOff{0%{transform:translate(0,0) rotate(0);opacity:1}16%{transform:translate(-3px,-7px) rotate(-5deg)}100%{transform:translate(-16px,-200px) rotate(-16deg);opacity:0}}
+  .macaw.fly .wing,.macaw.back .wing{animation:flap .17s linear infinite}
+  .macaw.fly .bird,.macaw.back .bird{animation:none}
+  .macaw.back{animation:flyIn .95s cubic-bezier(.2,.9,.35,1) forwards}
+  @keyframes flyIn{0%{transform:translate(-140px,-200px) rotate(13deg);opacity:0}30%{opacity:1}76%{transform:translate(3px,-9px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0);opacity:1}}
+  @keyframes flap{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+  .squawk{
+    position:absolute;bottom:50px;inset-inline-end:52px;background:#fff;color:var(--lilac-deep);
+    font:800 11px/1 'Cairo',system-ui,sans-serif;padding:6px 9px;border-radius:11px;box-shadow:var(--shadow);
+    opacity:0;transform:translateY(5px) scale(.9);transition:.22s;white-space:nowrap;pointer-events:none;
+  }
+  .squawk.show{opacity:1;transform:none}
+  .logo{animation:floaty 7.5s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+  .card.enter{animation:cardIn .52s cubic-bezier(.22,.9,.3,1) backwards;animation-delay:calc(var(--i,0) * 42ms)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.955)}to{opacity:1;transform:none}}
+  .card{transition:transform .18s ease,box-shadow .18s ease}
+  .card:active{transform:scale(.975)}
+  @media(hover:hover){.card:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}}
+  .card img{transition:opacity .5s ease}
+  .skel{
+    break-inside:avoid;margin:0 0 10px;border-radius:var(--radius);height:150px;box-shadow:var(--shadow);
+    background:linear-gradient(100deg,#FFF3C4,#FFFDF0,#FFF3C4);background-size:220% 100%;
+    animation:shimmer 1.3s linear infinite;
+  }
+  .skel:nth-child(3n){height:196px}
+  .skel:nth-child(4n){height:128px}
+  @keyframes shimmer{0%{background-position:130% 0}100%{background-position:-130% 0}}
+  .tab{transition:background .22s,color .22s,transform .18s,box-shadow .22s}
+  .tab:active{transform:scale(.97)}
+  .chip{transition:background .2s,border-color .2s,color .2s,transform .16s}
+  .chip:active{transform:scale(.95)}
+  .chip.bump{animation:bump .34s cubic-bezier(.3,1.5,.4,1)}
+  @keyframes bump{0%,100%{transform:scale(1)}45%{transform:scale(1.07)}}
+  .state{animation:cardIn .4s ease backwards}
+  .meta .pill,.meta .tr{animation:cardIn .35s ease backwards}
+
+  @media (prefers-reduced-motion: reduce){
+    .macaw,.macaw *,.skel,.logo,.state,.meta .pill,.meta .tr,
+    .card.enter,.chip.bump,.spinner,.searchbar.loading::after{animation:none!important}
+    .macaw .head,.macaw .wing,.card,.lb,.lb .stage,.lb .info,.squawk{transition:none!important}
+    .lb .stage,.lb .info{transform:none!important;opacity:1}
+    .card.enter{opacity:1!important}
+  }
 </style>
 </head>
 <body>
@@ -185,6 +279,52 @@
     </div>
   </header>
 
+  <div class="searchwrap">
+  <div class="perch" id="perch">
+    <svg class="macaw" id="macaw" viewBox="0 0 140 152" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="gRed" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#F0473A"/><stop offset="1" stop-color="#BE1D1B"/></linearGradient>
+        <linearGradient id="gRed2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E93A2E"/><stop offset="1" stop-color="#A91616"/></linearGradient>
+        <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3D7BE8"/><stop offset="1" stop-color="#1B4FA8"/></linearGradient>
+        <linearGradient id="gYel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD75A"/><stop offset="1" stop-color="#F2AF16"/></linearGradient>
+      </defs>
+      <ellipse cx="74" cy="148" rx="27" ry="4.5" fill="rgba(58,35,96,.16)"/>
+      <g class="bird">
+        <g class="tail">
+          <path d="M90 102 C102 116 114 132 121 149 C109 147 97 135 89 121 C85 113 85 106 90 102 Z" fill="url(#gRed2)"/>
+          <path d="M95 114 C105 126 113 138 117 149 C107 145 99 135 93 125 Z" fill="url(#gBlue)" opacity=".85"/>
+        </g>
+        <g stroke="#5E5866" stroke-width="5" stroke-linecap="round" fill="none">
+          <path d="M63 124 L60 142"/>
+          <path d="M77 126 L74 142"/>
+        </g>
+        <g fill="#5E5866">
+          <path d="M57 142 h10 l-2 5 h-6 z"/>
+          <path d="M71 142 h10 l-2 5 h-6 z"/>
+        </g>
+        <ellipse cx="78" cy="99" rx="29" ry="33" fill="url(#gRed)" transform="rotate(-7 78 99)"/>
+        <g class="wing">
+          <path d="M92 71 C104 83 108 103 102 121 C94 123 85 115 82 103 C78 87 82 75 92 71 Z" fill="url(#gRed2)"/>
+          <path d="M88 91 C98 99 102 111 100 123 C92 124 84 116 81 106 C79 98 82 93 88 91 Z" fill="url(#gYel)"/>
+          <path d="M85 105 C92 112 95 121 94 131 C87 130 81 122 79 113 C78 107 81 104 85 105 Z" fill="url(#gBlue)"/>
+        </g>
+        <g class="head">
+          <path d="M44 68 C37 59 37 43 48 32 C59 21 78 24 86 37 C92 47 90 60 82 68 Z" fill="url(#gRed)"/>
+          <ellipse cx="44" cy="44" rx="14" ry="13" fill="#F6EDE0"/>
+          <circle class="eye" cx="45" cy="42" r="4.6" fill="#241C2E"/>
+          <circle cx="43.4" cy="40.2" r="1.6" fill="#fff"/>
+          <g class="beak">
+            <path d="M36 34 C24 37 12 48 12 58 C12 67 19 75 28 72 C33 70 36 64 37 58 Z" fill="#2B2731"/>
+            <path d="M35 35 C27 37 19 43 14 51 C21 46 28 43 35 42 Z" fill="#D3CCC4"/>
+          </g>
+          <g class="beaklow">
+            <path d="M31 59 C23 61 16 66 17 73 C22 76 29 71 32 64 Z" fill="#3B3547"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <span class="squawk" id="squawk" aria-hidden="true">أهلاً!</span>
+  </div>
   <form class="searchbar" id="searchForm" role="search">
     <button class="gobtn" type="submit" aria-label="ابحث">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
@@ -195,6 +335,7 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
     </button>
   </form>
+  </div>
 
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-type="all" aria-selected="true">الكل</button>
@@ -245,6 +386,7 @@
   var qEl=$('q'), formEl=$('searchForm'), clearBtn=$('clearBtn'),
       resultsEl=$('results'), metaEl=$('meta'), sourcesEl=$('sources'),
       moreWrap=$('moreWrap'), moreBtn=$('moreBtn'), lb=$('lb');
+  var barEl=formEl, macawEl=$('macaw'), squawkEl=$('squawk');
 
   /* ---------------- helpers ---------------- */
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
@@ -449,6 +591,92 @@
       });
   }
 
+  /* ---------------- mascot ---------------- */
+  var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  function reduced(){ return !!(RM && RM.matches); }
+
+  var bird = (function(){
+    if(!macawEl) return { search:function(){}, back:function(){}, type:function(){}, tap:function(){}, init:function(){} };
+    var headEl = macawEl.querySelector('.head');
+    var mode = 'perch', idleT = null, headT = null, peckT = null, awayT = null;
+    function pulse(name, ms){
+      macawEl.classList.add(name);
+      setTimeout(function(){ macawEl.classList.remove(name); }, ms);
+    }
+    function look(deg, ms){
+      headEl.style.transform = deg ? 'rotate(' + deg + 'deg)' : '';
+      clearTimeout(headT);
+      headT = setTimeout(function(){ headEl.style.transform = ''; }, ms || 600);
+    }
+    function idle(){
+      clearTimeout(idleT);
+      if(mode !== 'perch') return;
+      idleT = setTimeout(function(){
+        if(mode !== 'perch') return;
+        var r = Math.random();
+        if(r < .34) pulse('blink', 210);
+        else if(r < .60) look(-4 - Math.random() * 8, 700 + Math.random() * 700);
+        else if(r < .80) pulse('shift', 980);
+        else pulse('ruffle', 720);
+        idle();
+      }, 1700 + Math.random() * 2600);
+    }
+    function flyOff(){
+      mode = 'away';
+      clearTimeout(idleT);
+      macawEl.classList.add('away');
+      if(reduced()){ macawEl.style.opacity = '0'; return; }
+      macawEl.classList.add('fly');
+      awayT = setTimeout(function(){
+        macawEl.classList.remove('fly');
+        macawEl.style.opacity = '0';
+      }, 940);
+    }
+    function comeBack(){
+      if(mode === 'perch') return;
+      clearTimeout(peckT); clearTimeout(awayT);
+      mode = 'perch';
+      macawEl.classList.remove('away', 'fly', 'peck');
+      macawEl.style.opacity = '1';
+      if(reduced()){ idle(); return; }
+      macawEl.classList.add('back');
+      setTimeout(function(){
+        macawEl.classList.remove('back');
+        pulse('blink', 210);
+        look(-5, 520);
+        idle();
+      }, 930);
+    }
+    return {
+      search: function(){
+        if(mode !== 'perch') return;
+        mode = 'pecking';
+        clearTimeout(idleT);
+        headEl.style.transform = '';
+        macawEl.classList.add('peck');
+        peckT = setTimeout(function(){
+          macawEl.classList.remove('peck');
+          if(mode === 'pecking') flyOff();
+        }, reduced() ? 40 : 640);
+      },
+      back: comeBack,
+      type: function(){
+        if(mode !== 'perch') return;
+        look(-7 - Math.random() * 5, 380);
+      },
+      tap: function(){
+        if(mode !== 'perch') return;
+        pulse('hop', 540);
+        look(6, 640);
+        if(squawkEl){
+          squawkEl.classList.add('show');
+          setTimeout(function(){ squawkEl.classList.remove('show'); }, 1150);
+        }
+      },
+      init: function(){ idle(); }
+    };
+  })();
+
   /* ---------------- rendering ---------------- */
   function renderSources(){
     sourcesEl.innerHTML = Object.keys(state.sources).map(function(k){
@@ -482,19 +710,61 @@
     requestAnimationFrame(function(){ renderQueued = false; renderGrid(); });
   }
 
-  function renderGrid(){
+  var SKEL = '<div class="grid skelgrid" aria-hidden="true">' +
+    '<div class="skel"></div><div class="skel"></div><div class="skel"></div>' +
+    '<div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+
+  function hookImg(node){
+    var img = node.querySelector('img');
+    if(!img) return;
+    if(img.complete && img.naturalWidth){ img.classList.add('ok'); return; }
+    img.style.opacity = '0';
+    img.addEventListener('load', function(){ img.classList.add('ok'); img.style.opacity = ''; });
+    img.addEventListener('error', function(){ img.style.visibility = 'hidden'; });
+  }
+
+  function renderGrid(opt){
+    opt = opt || {};
     var list = state.items.filter(visible);
     if(!state.q){
       resultsEl.innerHTML = emptyState();
       moreWrap.hidden = true;
       return;
     }
-    if(!list.length && !state.loading){
+    if(!list.length){
+      if(state.loading){
+        if(!resultsEl.querySelector('.skelgrid')) resultsEl.innerHTML = SKEL;
+        moreWrap.hidden = true;
+        return;
+      }
       resultsEl.innerHTML = '<div class="state"><b>مفيش نتايج</b>جرّب كلمة أعمّ، أو بالإنجليزي.</div>';
       moreWrap.hidden = true;
       return;
     }
-    resultsEl.innerHTML = '<div class="grid">' + list.map(cardHTML).join('') + '</div>';
+    var grid = resultsEl.querySelector('.grid[data-real]');
+    if(!grid || opt.fresh){
+      resultsEl.innerHTML = '<div class="grid" data-real="1"></div>';
+      grid = resultsEl.querySelector('.grid');
+    }
+    var keep = Object.create(null);
+    list.forEach(function(it){ keep[it.id] = 1; });
+    var have = Object.create(null);
+    Array.prototype.slice.call(grid.children).forEach(function(n){
+      var id = n.dataset ? n.dataset.id : '';
+      if(!keep[id]) n.remove(); else have[id] = 1;
+    });
+    var added = 0;
+    list.forEach(function(it){
+      if(have[it.id]) return;
+      var tmp = document.createElement('div');
+      tmp.innerHTML = cardHTML(it);
+      var node = tmp.firstElementChild;
+      if(!node) return;
+      node.style.setProperty('--i', String(Math.min(added++, 10)));
+      node.classList.add('enter');
+      grid.appendChild(node);
+      hookImg(node);
+    });
     moreWrap.hidden = state.loading || list.length === 0;
   }
 
@@ -535,11 +805,13 @@
 
   function search(q, append){
     q = String(q||'').trim();
-    if(!q){ state.q=''; state.items=[]; renderGrid(); updateMeta(); moreWrap.hidden=true; return; }
+    if(!q){ state.q=''; state.items=[]; barEl.classList.remove('loading'); bird.back(); renderGrid(); updateMeta(); moreWrap.hidden=true; return; }
     if(!append){
       state.q = q; state.page = 1; state.items = []; state.seen = Object.create(null);
       state.errors = {};
-      resultsEl.innerHTML = '<div class="state"><b>بيدوّر…</b>ثانية واحدة</div>';
+      resultsEl.innerHTML = SKEL;
+      barEl.classList.add('loading');
+      bird.search();
       pushRecent(q);
     } else {
       state.page += 1;
@@ -584,14 +856,18 @@
       state.loading = false;
       moreBtn.disabled = false;
       moreBtn.textContent = 'زوّد نتايج';
+      barEl.classList.remove('loading');
       scheduleRender(); updateMeta();
+      bird.back();
       if(!state.items.filter(visible).length && state.page === 1){
         resultsEl.innerHTML = '<div class="state"><b>مفيش نتايج للكلمة دي</b>جرّب كلمة تانية، أو بالإنجليزي.</div>';
       }
     }).catch(function(){
       if(seq !== searchSeq) return;
       state.loading = false; moreBtn.disabled = false; moreBtn.textContent = 'زوّد نتايج';
+      barEl.classList.remove('loading');
       updateMeta();
+      bird.back();
     });
   }
 
@@ -648,8 +924,10 @@
 
   function closeLb(){
     lb.classList.remove('open');
-    $('lbStage').innerHTML = '';
     document.body.style.overflow = '';
+    setTimeout(function(){
+      if(!lb.classList.contains('open')) $('lbStage').innerHTML = '';
+    }, 340);
   }
 
   /* ---------------- events ---------------- */
@@ -657,6 +935,7 @@
   var typeTimer = null;
   qEl.addEventListener('input', function(){
     clearBtn.hidden = !qEl.value;
+    bird.type();
     clearTimeout(typeTimer);
     var v = qEl.value.trim();
     if(v.length < 2) return;
@@ -664,14 +943,13 @@
       if(v !== state.q) search(v);
     }, 900);
   });
-  clearBtn.addEventListener('click', function(){ qEl.value=''; clearBtn.hidden=true; qEl.focus(); search(''); });
-  moreBtn.addEventListener('click', function(){ if(state.q) search(state.q, true); });
+  clearBtn.addEventListener('click', function(){ qEl.value=''; clearBtn.hidden=true; qEl.focus(); search(''); });  moreBtn.addEventListener('click', function(){ if(state.q) search(state.q, true); });
 
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click', function(){
       document.querySelectorAll('.tab').forEach(function(x){ x.setAttribute('aria-selected', String(x===t)); });
       state.type = t.dataset.type;
-      renderGrid(); updateMeta();
+      renderGrid({fresh:true}); updateMeta();
       if(state.q && !state.items.length) search(state.q);
     });
   });
@@ -681,6 +959,8 @@
     var k = b.dataset.src;
     state.sources[k].on = !state.sources[k].on;
     b.setAttribute('aria-pressed', String(state.sources[k].on));
+    b.classList.add('bump');
+    setTimeout(function(){ b.classList.remove('bump'); }, 360);
     if(state.q) search(state.q);
   });
 
@@ -702,6 +982,8 @@
   /* ---------------- boot ---------------- */
   renderSources();
   renderGrid();
+  if(macawEl) macawEl.addEventListener('click', bird.tap);
+  bird.init();
   $('srcnote').innerHTML = '<b>ضيفه على شاشة الموبايل:</b> من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>' +
     'المصادر مفتوحة ومجانية: ويكيميديا كومنز · أرشيف الإنترنت · ناسا · أوبن‑فيرس (اختياري). ' +
     'مفيش نتايج من جوجل أو يوتيوب لأنها محتاجة مفتاح مدفوع.';
