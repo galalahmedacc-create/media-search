@@ -188,7 +188,6 @@
   .searchwrap{
     position:sticky;top:0;z-index:30;padding:2px 0 10px;margin:-2px 0 4px;
     background:linear-gradient(180deg,#FFE477 0%,#FFE477 56%,rgba(255,228,119,.95) 74%,rgba(255,228,119,0) 100%);
-    overflow:clip;overflow-clip-margin:320px;   /* the bird may fly outside the box without widening the page */
   }
   .perch{position:relative;height:46px;pointer-events:none}
   .macaw{
@@ -606,7 +605,7 @@
   var bird = (function(){
     if(!macawEl) return { search:function(){}, back:function(){}, type:function(){}, tap:function(){}, init:function(){} };
     var headEl = macawEl.querySelector('.head');
-    var mode = 'perch', idleT = null, headT = null, peckT = null, awayT = null;
+    var mode = 'perch', idleT = null, headT = null, peckT = null, awayT = null, backT = null, t0 = 0;
     function pulse(name, ms){
       macawEl.classList.add(name);
       setTimeout(function(){ macawEl.classList.remove(name); }, ms);
@@ -640,7 +639,7 @@
         macawEl.style.opacity = '0';
       }, 940);
     }
-    function comeBack(){
+    function doReturn(){
       if(mode === 'perch') return;
       clearTimeout(peckT); clearTimeout(awayT);
       mode = 'perch';
@@ -655,8 +654,16 @@
         idle();
       }, 930);
     }
+    function comeBack(){
+      if(mode === 'perch') return;
+      clearTimeout(backT);
+      // let the whole beat read even when results come back instantly
+      var wait = reduced() ? 0 : Math.max(0, 1900 - (Date.now() - t0));
+      backT = setTimeout(doReturn, wait);
+    }
     return {
       search: function(){
+        t0 = Date.now();
         if(mode !== 'perch') return;
         mode = 'pecking';
         clearTimeout(idleT);
