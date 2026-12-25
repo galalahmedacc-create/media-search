@@ -191,13 +191,17 @@
   /* ================= motion layer ================= */
   .searchwrap{
     position:sticky;top:0;z-index:30;padding:2px 0 10px;margin:-2px 0 4px;
-    background:linear-gradient(180deg,#FFE477 0%,#FFE477 56%,rgba(255,228,119,.95) 74%,rgba(255,228,119,0) 100%);
+    background:radial-gradient(140% 160% at 50% 0%,#FFE477 0%,#FFE477 58%,rgba(255,228,119,.93) 76%,rgba(255,228,119,0) 100%);
   }
   .perch{position:relative;height:46px;pointer-events:none}
+  .birdbox{
+    position:absolute;bottom:-5px;inset-inline-end:4px;width:74px;
+    transform-origin:50% 100%;transition:transform .34s cubic-bezier(.3,1,.4,1);
+  }
+  .searchwrap.stuck .birdbox{transform:scale(.6)}   /* stays whole while the bar is pinned */
   .macaw{
-    position:absolute;bottom:-5px;inset-inline-end:4px;width:74px;height:auto;
+    display:block;width:100%;height:auto;
     overflow:visible;pointer-events:auto;cursor:pointer;
-    transform-origin:50% 100%;
     filter:drop-shadow(0 5px 9px rgba(58,35,96,.2));
     -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;
   }
@@ -285,6 +289,7 @@
 
   <div class="searchwrap">
   <div class="perch" id="perch">
+    <div class="birdbox" id="birdbox">
     <svg class="macaw" id="macaw" viewBox="0 0 140 160" aria-hidden="true" focusable="false">
       <defs>
         <linearGradient id="gRed" x1="0" y1="0" x2=".25" y2="1"><stop offset="0" stop-color="#F2493B"/><stop offset="1" stop-color="#BC1C1A"/></linearGradient>
@@ -334,6 +339,7 @@
         </g>
       </g>
     </svg>
+    </div>
     <span class="squawk" id="squawk" aria-hidden="true">أهلاً!</span>
   </div>
   <form class="searchbar" id="searchForm" role="search">
@@ -1011,6 +1017,13 @@
   renderGrid();
   if(macawEl) macawEl.addEventListener('click', bird.tap);
   bird.init();
+
+  var wrapEl = document.querySelector('.searchwrap');
+  function onScroll(){
+    if(wrapEl) wrapEl.classList.toggle('stuck', window.scrollY > 8);
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
   $('srcnote').innerHTML = '<b>ضيفه على شاشة الموبايل:</b> من قائمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».<br>' +
     'المصادر مفتوحة ومجانية: ويكيميديا كومنز · أرشيف الإنترنت · ناسا · أوبن‑فيرس (اختياري). ' +
     'مفيش نتايج من جوجل أو يوتيوب لأنها محتاجة مفتاح مدفوع.';
