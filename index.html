@@ -272,17 +272,28 @@
 
   /* ---------------- translation (Arabic -> English) ---------------- */
   var transCache = Object.create(null);
+  function clean(t){
+    t = String(t||'').replace(/\s+/g,' ').replace(/[.،,]+$/,'').trim();
+    if(!t || AR.test(t)) return '';
+    return t;
+  }
   function translate(q){
     if(!AR.test(q)) return Promise.resolve('');
     if(transCache[q]) return Promise.resolve(transCache[q]);
-    var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=ar%7Cen';
-    return fetchJSON(url, {timeout:6000, tries:2}).then(function(d){
-      var t = d && d.responseData && d.responseData.translatedText || '';
-      t = t.replace(/\s+/g,' ').replace(/[.،,]+$/,'').trim();
-      if(!t || AR.test(t)) return '';
-      transCache[q] = t;
-      return t;
-    }).catch(function(){ return ''; });
+    var g = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=ar&tl=en&dt=t&q=' + encodeURIComponent(q);
+    return fetchJSON(g, {timeout:6000, tries:1}).then(function(d){
+      var t = (Array.isArray(d) && Array.isArray(d[0])) ? d[0].map(function(seg){ return seg[0] || ''; }).join('') : '';
+      t = clean(t);
+      if(t){ transCache[q] = t; return t; }
+      throw new Error('empty');
+    }).catch(function(){
+      var url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=ar%7Cen';
+      return fetchJSON(url, {timeout:6000, tries:1}).then(function(d){
+        var t = clean(d && d.responseData && d.responseData.translatedText);
+        if(t) transCache[q] = t;
+        return t;
+      }).catch(function(){ return ''; });
+    });
   }
 
   /* ---------------- sources ---------------- */
