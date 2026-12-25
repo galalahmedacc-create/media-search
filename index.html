@@ -250,6 +250,7 @@
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
   function stripTags(s){ if(!s) return ''; var d=document.createElement('div'); d.innerHTML=String(s); return (d.textContent||'').replace(/\s+/g,' ').trim(); }
   function trim(s,n){ s=String(s||''); return s.length>n ? s.slice(0,n-1)+'…' : s; }
+  function hx(u){ return String(u||'').replace(/^http:\/\//,'https://'); }
 
   function fetchJSON(url, opts){
     opts = opts || {};
@@ -388,10 +389,10 @@
           return {
             id:'nasa:'+data.nasa_id,
             type: isVideo ? 'video' : 'image',
-            thumb: link.href || '',
+            thumb: hx(link.href || ''),
             title: data.title || data.nasa_id,
             pageUrl:'https://images.nasa.gov/details/'+encodeURIComponent(data.nasa_id),
-            mediaUrl: isVideo ? '' : (link.href||''),
+            mediaUrl: isVideo ? '' : hx(link.href||''),
             source:'nasa', license:'NASA', author: data.center || '',
             nasaId: data.nasa_id,
             desc: trim(stripTags(data.description), 220)
@@ -440,7 +441,7 @@
     return fetchJSON('https://images-api.nasa.gov/asset/'+encodeURIComponent(nasaId), {timeout:10000, tries:2})
       .then(function(d){
         var items = (d && d.collection && d.collection.items) || [];
-        var hrefs = items.map(function(i){ return i.href || ''; });
+        var hrefs = items.map(function(i){ return hx(i.href || ''); });
         var pick = hrefs.filter(function(h){ return /~small\.mp4$/.test(h); })[0]
                 || hrefs.filter(function(h){ return /~mobile\.mp4$/.test(h); })[0]
                 || hrefs.filter(function(h){ return /\.mp4$/.test(h); })[0];
