@@ -188,6 +188,7 @@
   .searchwrap{
     position:sticky;top:0;z-index:30;padding:2px 0 10px;margin:-2px 0 4px;
     background:linear-gradient(180deg,#FFE477 0%,#FFE477 56%,rgba(255,228,119,.95) 74%,rgba(255,228,119,0) 100%);
+    overflow:clip;overflow-clip-margin:320px;   /* the bird may fly outside the box without widening the page */
   }
   .perch{position:relative;height:46px;pointer-events:none}
   .macaw{
@@ -219,11 +220,11 @@
   .macaw.hop .bird{animation:hop .52s cubic-bezier(.3,1.6,.4,1)}
   @keyframes hop{0%,100%{transform:translateY(0) scale(1)}28%{transform:translateY(-10px) scale(1.03,.96)}62%{transform:translateY(0) scale(.96,1.04)}}
   .macaw.fly{animation:flyOff .95s cubic-bezier(.45,.05,.75,.6) forwards}
-  @keyframes flyOff{0%{transform:translate(0,0) rotate(0);opacity:1}16%{transform:translate(-3px,-7px) rotate(-5deg)}100%{transform:translate(-16px,-200px) rotate(-16deg);opacity:0}}
+  @keyframes flyOff{0%{transform:translate(0,0) rotate(0);opacity:1}16%{transform:translate(7px,-9px) rotate(-5deg)}100%{transform:translate(20px,-215px) rotate(-15deg);opacity:0}}
   .macaw.fly .wing,.macaw.back .wing{animation:flap .17s linear infinite}
   .macaw.fly .bird,.macaw.back .bird{animation:none}
   .macaw.back{animation:flyIn .95s cubic-bezier(.2,.9,.35,1) forwards}
-  @keyframes flyIn{0%{transform:translate(-140px,-200px) rotate(13deg);opacity:0}30%{opacity:1}76%{transform:translate(3px,-9px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0);opacity:1}}
+  @keyframes flyIn{0%{transform:translate(28px,-215px) rotate(13deg);opacity:0}30%{opacity:1}76%{transform:translate(3px,-10px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0);opacity:1}}
   @keyframes flap{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
   .squawk{
     position:absolute;bottom:50px;inset-inline-end:52px;background:#fff;color:var(--lilac-deep);
